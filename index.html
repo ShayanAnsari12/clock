@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seven-Segment Digital Clock</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      background: #000000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .clock-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2vw;
+    }
+
+    .clock-container {
+      position: relative;
+      background: #000000;
+      border-radius: 3vw;
+      padding: 4vw 6vw;
+      box-shadow: 
+        0 0 3vw rgba(255, 105, 180, 0.6),
+        0 0 6vw rgba(255, 140, 105, 0.4),
+        inset 0 0 2vw rgba(0, 0, 0, 0.9);
+    }
+
+    .clock-container::before {
+      content: '';
+      position: absolute;
+      top: -0.4vw;
+      left: -0.4vw;
+      right: -0.4vw;
+      bottom: -0.4vw;
+      background: linear-gradient(90deg, 
+        #FFB6C1 0%,
+        #FFC5BA 20%,
+        #FFD4B0 40%,
+        #FFD5A0 60%,
+        #FFCBA4 80%,
+        #FFB884 100%);
+      border-radius: 3vw;
+      z-index: -1;
+      box-shadow: 
+        0 0 2vw rgba(255, 182, 193, 0.8),
+        0 0 4vw rgba(255, 182, 193, 0.5);
+    }
+
+    .time-display {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2vw;
+      margin-bottom: 3vw;
+    }
+
+    .digits-group {
+      display: flex;
+      align-items: center;
+      gap: 1.5vw;
+    }
+
+    .period-container {
+      display: flex;
+      align-items: flex-end;
+      margin-left: 1.5vw;
+      padding-bottom: 1vw;
+    }
+
+    /* Seven-segment digit container */
+    .digit {
+      display: inline-block;
+      position: relative;
+      width: 8vw;
+      height: 14vw;
+    }
+
+    /* Individual segment styling */
+    .segment {
+      position: absolute;
+      background: linear-gradient(180deg, 
+        #FFE4D6 0%,
+        #FFCAD4 50%,
+        #FFB6C1 100%);
+      box-shadow: 
+        0 0 0.8vw rgba(255, 182, 193, 0.9),
+        0 0 1.5vw rgba(255, 182, 193, 0.6),
+        0 0 2.5vw rgba(255, 182, 193, 0.3);
+    }
+
+    /* Horizontal segments */
+    .segment.horizontal {
+      height: 1.2vw;
+      width: 6vw;
+      left: 1vw;
+      clip-path: polygon(10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%, 0% 50%);
+    }
+
+    /* Vertical segments */
+    .segment.vertical {
+      width: 1.2vw;
+      height: 6vw;
+      clip-path: polygon(0% 10%, 50% 0%, 100% 10%, 100% 90%, 50% 100%, 0% 90%);
+    }
+
+    /* Segment positions */
+    .segment.top { top: 0; }
+    .segment.middle { top: 6.4vw; }
+    .segment.bottom { bottom: 0; }
+    .segment.top-left { top: 0.5vw; left: 0; }
+    .segment.top-right { top: 0.5vw; right: 0; }
+    .segment.bottom-left { bottom: 0.5vw; left: 0; }
+    .segment.bottom-right { bottom: 0.5vw; right: 0; }
+
+    /* Colon */
+    .colon {
+      display: flex;
+      flex-direction: column;
+      gap: 2vw;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0.5vw;
+    }
+
+    .colon-dot {
+      width: 1.5vw;
+      height: 1.5vw;
+      background: linear-gradient(180deg, 
+        #FFE4D6 0%,
+        #FFCAD4 50%,
+        #FFB6C1 100%);
+      border-radius: 0.2vw;
+      box-shadow: 
+        0 0 0.8vw rgba(255, 182, 193, 0.9),
+        0 0 1.5vw rgba(255, 182, 193, 0.6);
+    }
+
+    .period {
+      font-size: 2.5vw;
+      color: #FFD5E5;
+      font-weight: 600;
+      letter-spacing: 0.1vw;
+      text-shadow: none;
+      font-family: Arial, sans-serif;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 0;
+      font-size: 1.2vw;
+      color: #C0C0C0;
+      letter-spacing: 0.5vw;
+      font-weight: 300;
+      opacity: 0.9;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .clock-container {
+        padding: 6vw 8vw;
+      }
+
+      .time-display {
+        margin-bottom: 4vw;
+      }
+
+      .digit {
+        width: 10vw;
+        height: 17vw;
+      }
+
+      .segment.horizontal {
+        height: 1.5vw;
+        width: 7.5vw;
+        left: 1.25vw;
+      }
+
+      .segment.vertical {
+        width: 1.5vw;
+        height: 7.5vw;
+      }
+
+      .segment.middle { top: 7.75vw; }
+      .segment.top-left, .segment.top-right { top: 0.6vw; }
+      .segment.bottom-left, .segment.bottom-right { bottom: 0.6vw; }
+
+      .colon-dot {
+        width: 2vw;
+        height: 2vw;
+      }
+
+      .period {
+        font-size: 3.5vw;
+      }
+
+      .period-container {
+        margin-left: 2vw;
+        padding-bottom: 1.2vw;
+      }
+
+      .footer {
+        font-size: 1.8vw;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .clock-container {
+        padding: 8vw 10vw;
+        border-radius: 4vw;
+      }
+
+      .clock-container::before {
+        border-radius: 4vw;
+      }
+
+      .time-display {
+        gap: 2.5vw;
+        margin-bottom: 5vw;
+      }
+
+      .digits-group {
+        gap: 2vw;
+      }
+
+      .digit {
+        width: 12vw;
+        height: 20vw;
+      }
+
+      .segment.horizontal {
+        height: 1.8vw;
+        width: 9vw;
+        left: 1.5vw;
+      }
+
+      .segment.vertical {
+        width: 1.8vw;
+        height: 9vw;
+      }
+
+      .segment.middle { top: 9.1vw; }
+      .segment.top-left, .segment.top-right { top: 0.7vw; }
+      .segment.bottom-left, .segment.bottom-right { bottom: 0.7vw; }
+
+      .colon-dot {
+        width: 2.5vw;
+        height: 2.5vw;
+      }
+
+      .period {
+        font-size: 4.5vw;
+      }
+
+      .period-container {
+        margin-left: 2.5vw;
+        padding-bottom: 1.5vw;
+      }
+
+      .footer {
+        font-size: 2.5vw;
+        letter-spacing: 0.8vw;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main>
+   <div class="clock-wrapper">
+    <div class="clock-container">
+     <div class="time-display">
+      <div class="digits-group">
+       <div class="digit" id="digit1"></div>
+       <div class="digit" id="digit2"></div>
+       <div class="colon">
+        <div class="colon-dot"></div>
+        <div class="colon-dot"></div>
+       </div>
+       <div class="digit" id="digit3"></div>
+       <div class="digit" id="digit4"></div>
+      </div>
+      <div class="period-container">
+       <div class="period" id="period">
+        A.M.
+       </div>
+      </div>
+     </div>
+     <div class="footer" id="footer">
+      TIME CHANNEL
+     </div>
+    </div>
+   </div>
+  </main>
+  <script>
+    const defaultConfig = {
+      footer_text: "TIME CHANNEL"
+    };
+
+    // Seven-segment display patterns for digits 0-9
+    const segmentPatterns = {
+      0: [1, 1, 1, 1, 1, 1, 0],
+      1: [0, 1, 1, 0, 0, 0, 0],
+      2: [1, 1, 0, 1, 1, 0, 1],
+      3: [1, 1, 1, 1, 0, 0, 1],
+      4: [0, 1, 1, 0, 0, 1, 1],
+      5: [1, 0, 1, 1, 0, 1, 1],
+      6: [1, 0, 1, 1, 1, 1, 1],
+      7: [1, 1, 1, 0, 0, 0, 0],
+      8: [1, 1, 1, 1, 1, 1, 1],
+      9: [1, 1, 1, 1, 0, 1, 1]
+    };
+
+    function createSegments(digitElement, number) {
+      const pattern = segmentPatterns[number];
+      const segmentClasses = [
+        'segment horizontal top',
+        'segment vertical top-right',
+        'segment vertical bottom-right',
+        'segment horizontal bottom',
+        'segment vertical bottom-left',
+        'segment vertical top-left',
+        'segment horizontal middle'
+      ];
+
+      digitElement.innerHTML = '';
+      
+      segmentClasses.forEach((className, index) => {
+        const segment = document.createElement('div');
+        segment.className = className;
+        segment.style.opacity = pattern[index] ? '1' : '0.05';
+        digitElement.appendChild(segment);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = now.getMinutes();
+      
+      // Determine AM/PM
+      const period = hours >= 12 ? 'P.M.' : 'A.M.';
+      
+      // Convert to 12-hour format
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      
+      // Format with leading zeros
+      const hoursStr = String(hours).padStart(2, '0');
+      const minutesStr = String(minutes).padStart(2, '0');
+      
+      // Update seven-segment displays
+      createSegments(document.getElementById('digit1'), parseInt(hoursStr[0]));
+      createSegments(document.getElementById('digit2'), parseInt(hoursStr[1]));
+      createSegments(document.getElementById('digit3'), parseInt(minutesStr[0]));
+      createSegments(document.getElementById('digit4'), parseInt(minutesStr[1]));
+      
+      // Update period
+      document.getElementById('period').textContent = period;
+    }
+
+    async function onConfigChange(config) {
+      const footerText = config.footer_text || defaultConfig.footer_text;
+      document.getElementById('footer').textContent = footerText;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["footer_text", config.footer_text || defaultConfig.footer_text]
+      ]);
+    }
+
+    // Initialize clock
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9beb4722359de8c7',t:'MTc2ODU0MjAyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
